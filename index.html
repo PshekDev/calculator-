@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Калькулятор процента</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #121212;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    .card {
+      background-color: #1e1e1e;
+      padding: 24px;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      color: #e0e0e0;
+    }
+    .input-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #a0a0a0;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      font-size: 18px;
+      border: 1px solid #333;
+      border-radius: 12px;
+      background-color: #2a2a2a;
+      color: #fff;
+      box-sizing: border-box;
+      outline: none;
+    }
+    input:focus {
+      border-color: #4caf50;
+    }
+    .results {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #333;
+    }
+    .res-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 15px;
+      color: #ccc;
+    }
+    .res-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding: 12px;
+      background-color: #253326;
+      border-radius: 12px;
+      color: #66bb6a;
+      font-weight: bold;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Расчет процента</h2>
+  
+  <div class="input-group">
+    <label>Изначальная сумма</label>
+    <input type="number" id="amount" placeholder="Например: 1000" inputmode="decimal" oninput="calculate()">
+  </div>
+
+  <div class="input-group">
+    <label>Коэффициент умножения</label>
+    <input type="number" id="coeff" placeholder="Например: 1.5" step="0.01" inputmode="decimal" oninput="calculate()">
+  </div>
+
+  <div class="input-group">
+    <label>Процент от разницы (%)</label>
+    <input type="number" id="percent" placeholder="Например: 10" step="0.1" inputmode="decimal" oninput="calculate()">
+  </div>
+
+  <div class="results">
+    <div class="res-row">
+      <span>Итоговая сумма:</span>
+      <span id="total">0</span>
+    </div>
+    <div class="res-row">
+      <span>Чистая разница:</span>
+      <span id="diff">0</span>
+    </div>
+    <div class="res-main">
+      <span>Твой процент:</span>
+      <span id="final">0</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  function calculate() {
+    const amount = parseFloat(document.getElementById('amount').value) || 0;
+    const coeff = parseFloat(document.getElementById('coeff').value) || 0;
+    const percent = parseFloat(document.getElementById('percent').value) || 0;
+
+    const total = amount * coeff;
+    const diff = total - amount;
+    const finalResult = diff * (percent / 100);
+
+    document.getElementById('total').innerText = total.toFixed(2);
+    document.getElementById('diff').innerText = diff.toFixed(2);
+    document.getElementById('final').innerText = finalResult.toFixed(2);
+  }
+</script>
+
+</body>
+</html>
