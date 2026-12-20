@@ -10,7 +10,7 @@
       background-color: #121212;
       color: #ffffff;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
       align-items: center;
       min-height: 100vh;
       margin: 0;
@@ -19,21 +19,23 @@
     }
     .card {
       background-color: #1e1e1e;
-      padding: 24px;
+      padding: 22px;
       border-radius: 20px;
       width: 100%;
-      max-width: 360px;
+      max-width: 380px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      margin-bottom: 16px;
+      box-sizing: border-box;
     }
-    h2 {
+    h2, h3 {
       margin-top: 0;
-      font-size: 20px;
       text-align: center;
-      margin-bottom: 20px;
       color: #e0e0e0;
     }
+    h2 { font-size: 20px; margin-bottom: 18px; }
+    h3 { font-size: 17px; margin-bottom: 12px; }
     .input-group {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     label {
       display: block;
@@ -56,7 +58,7 @@
       border-color: #4caf50;
     }
     .results {
-      margin-top: 24px;
+      margin-top: 20px;
       padding-top: 16px;
       border-top: 1px solid #333;
     }
@@ -67,17 +69,95 @@
       font-size: 15px;
       color: #ccc;
     }
-    .res-main {
+    .res-highlight {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 14px;
+      margin-top: 10px;
       padding: 12px;
-      background-color: #253326;
       border-radius: 12px;
-      color: #66bb6a;
       font-weight: bold;
+      font-size: 16px;
+    }
+    .res-percent {
+      background-color: #253326;
+      color: #66bb6a;
+    }
+    .res-net {
+      background-color: #1f2c3d;
+      color: #64b5f6;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      margin-top: 16px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn:active { opacity: 0.8; }
+    .btn-save {
+      background-color: #4caf50;
+      color: #fff;
+    }
+    .btn-clear {
+      background-color: #333;
+      color: #ff6b6b;
+      padding: 10px;
+      font-size: 14px;
+      margin-top: 12px;
+    }
+    .history-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #2a2a2a;
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #64b5f6;
+    }
+    .history-list {
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .history-item {
+      background-color: #262626;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 3px solid #64b5f6;
+    }
+    .history-info {
+      color: #aaa;
+      line-height: 1.4;
+    }
+    .history-info strong {
+      color: #fff;
+      font-size: 15px;
+    }
+    .delete-item {
+      background: none;
+      border: none;
+      color: #888;
       font-size: 18px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+    .empty-msg {
+      text-align: center;
+      color: #666;
+      font-size: 14px;
+      padding: 10px 0;
     }
   </style>
 </head>
@@ -104,20 +184,42 @@
   <div class="results">
     <div class="res-row">
       <span>Итоговая сумма:</span>
-      <span id="total">0</span>
+      <span id="total">0.00</span>
     </div>
     <div class="res-row">
       <span>Чистая разница:</span>
-      <span id="diff">0</span>
+      <span id="diff">0.00</span>
     </div>
-    <div class="res-main">
-      <span>Твой процент:</span>
-      <span id="final">0</span>
+    <div class="res-highlight res-percent">
+      <span>Сумма процента:</span>
+      <span id="final">0.00</span>
+    </div>
+    <div class="res-highlight res-net">
+      <span>Остаток разницы (- %):</span>
+      <span id="netAfterPercent">0.00</span>
     </div>
   </div>
+
+  <button class="btn btn-save" onclick="saveToHistory()">+ Добавить в историю и сумму</button>
+</div>
+
+<div class="card">
+  <h3>История и общий итог</h3>
+  
+  <div class="history-total">
+    <span>Общая сумма остатков:</span>
+    <span id="grandTotal">0.00</span>
+  </div>
+
+  <div id="historyList" class="history-list"></div>
+
+  <button class="btn btn-clear" id="clearBtn" onclick="clearHistory()" style="display: none;">Очистить всю историю</button>
 </div>
 
 <script>
+  let currentCalc = { amount: 0, coeff: 0, percent: 0, percentSum: 0, netAfter: 0 };
+  let history = JSON.parse(localStorage.getItem('calcHistory')) || [];
+
   function calculate() {
     const amount = parseFloat(document.getElementById('amount').value) || 0;
     const coeff = parseFloat(document.getElementById('coeff').value) || 0;
@@ -125,12 +227,79 @@
 
     const total = amount * coeff;
     const diff = total - amount;
-    const finalResult = diff * (percent / 100);
+    const percentSum = diff * (percent / 100);
+    const netAfter = diff - percentSum;
+
+    currentCalc = { amount, coeff, percent, percentSum, netAfter };
 
     document.getElementById('total').innerText = total.toFixed(2);
     document.getElementById('diff').innerText = diff.toFixed(2);
-    document.getElementById('final').innerText = finalResult.toFixed(2);
+    document.getElementById('final').innerText = percentSum.toFixed(2);
+    document.getElementById('netAfterPercent').innerText = netAfter.toFixed(2);
   }
+
+  function saveToHistory() {
+    if (currentCalc.amount === 0 && currentCalc.coeff === 0) return;
+
+    history.unshift({
+      id: Date.now(),
+      amount: currentCalc.amount,
+      coeff: currentCalc.coeff,
+      percent: currentCalc.percent,
+      percentSum: currentCalc.percentSum,
+      netAfter: currentCalc.netAfter
+    });
+
+    updateStorageAndUI();
+  }
+
+  function deleteItem(id) {
+    history = history.filter(item => item.id !== id);
+    updateStorageAndUI();
+  }
+
+  function clearHistory() {
+    history = [];
+    updateStorageAndUI();
+  }
+
+  function updateStorageAndUI() {
+    localStorage.setItem('calcHistory', JSON.stringify(history));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const listEl = document.getElementById('historyList');
+    const grandTotalEl = document.getElementById('grandTotal');
+    const clearBtn = document.getElementById('clearBtn');
+
+    if (history.length === 0) {
+      listEl.innerHTML = '<div class="empty-msg">История пока пуста</div>';
+      grandTotalEl.innerText = '0.00';
+      clearBtn.style.display = 'none';
+      return;
+    }
+
+    clearBtn.style.display = 'block';
+    let grandTotal = 0;
+
+    listEl.innerHTML = history.map(item => {
+      grandTotal += item.netAfter;
+      return `
+        <div class="history-item">
+          <div class="history-info">
+            Сумма: ${item.amount} × ${item.coeff} (вычет ${item.percent}%)<br>
+            Остаток разницы: <strong>+${item.netAfter.toFixed(2)}</strong>
+          </div>
+          <button class="delete-item" onclick="deleteItem(${item.id})" title="Удалить">✕</button>
+        </div>
+      `;
+    }).join('');
+
+    grandTotalEl.innerText = grandTotal.toFixed(2);
+  }
+
+  renderHistory();
 </script>
 
 </body>
