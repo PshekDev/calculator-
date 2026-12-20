@@ -110,20 +110,32 @@
       font-size: 14px;
       margin-top: 12px;
     }
+    .totals-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
     .history-total {
       display: flex;
       justify-content: space-between;
       align-items: center;
       background-color: #2a2a2a;
-      padding: 14px;
+      padding: 12px 14px;
       border-radius: 12px;
-      margin-bottom: 14px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: bold;
+    }
+    .total-percent-box {
+      color: #66bb6a;
+      border-left: 4px solid #66bb6a;
+    }
+    .total-net-box {
       color: #64b5f6;
+      border-left: 4px solid #64b5f6;
     }
     .history-list {
-      max-height: 260px;
+      max-height: 280px;
       overflow-y: auto;
     }
     .history-item {
@@ -139,11 +151,17 @@
     }
     .history-info {
       color: #aaa;
-      line-height: 1.4;
+      line-height: 1.5;
     }
-    .history-info strong {
-      color: #fff;
-      font-size: 15px;
+    .val-net {
+      color: #64b5f6;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .val-percent {
+      color: #66bb6a;
+      font-weight: bold;
+      font-size: 14px;
     }
     .delete-item {
       background: none;
@@ -206,9 +224,15 @@
 <div class="card">
   <h3>История и общий итог</h3>
   
-  <div class="history-total">
-    <span>Общая сумма остатков:</span>
-    <span id="grandTotal">0.00</span>
+  <div class="totals-wrapper">
+    <div class="history-total total-percent-box">
+      <span>Общая сумма процентов:</span>
+      <span id="grandTotalPercent">0.00</span>
+    </div>
+    <div class="history-total total-net-box">
+      <span>Общая сумма остатков:</span>
+      <span id="grandTotal">0.00</span>
+    </div>
   </div>
 
   <div id="historyList" class="history-list"></div>
@@ -271,32 +295,40 @@
   function renderHistory() {
     const listEl = document.getElementById('historyList');
     const grandTotalEl = document.getElementById('grandTotal');
+    const grandTotalPercentEl = document.getElementById('grandTotalPercent');
     const clearBtn = document.getElementById('clearBtn');
 
     if (history.length === 0) {
       listEl.innerHTML = '<div class="empty-msg">История пока пуста</div>';
       grandTotalEl.innerText = '0.00';
+      grandTotalPercentEl.innerText = '0.00';
       clearBtn.style.display = 'none';
       return;
     }
 
     clearBtn.style.display = 'block';
-    let grandTotal = 0;
+    let grandTotalNet = 0;
+    let grandTotalPercent = 0;
 
     listEl.innerHTML = history.map(item => {
-      grandTotal += item.netAfter;
+      const pSum = item.percentSum || 0;
+      const nAfter = item.netAfter || 0;
+      grandTotalPercent += pSum;
+      grandTotalNet += nAfter;
+
       return `
         <div class="history-item">
           <div class="history-info">
-            Сумма: ${item.amount} × ${item.coeff} (вычет ${item.percent}%)<br>
-            Остаток разницы: <strong>+${item.netAfter.toFixed(2)}</strong>
+            Сумма: ${item.amount} × ${item.coeff} (${item.percent}%)<br>
+            Процент: <span class="val-percent">+${pSum.toFixed(2)}</span> | Остаток: <span class="val-net">+${nAfter.toFixed(2)}</span>
           </div>
           <button class="delete-item" onclick="deleteItem(${item.id})" title="Удалить">✕</button>
         </div>
       `;
     }).join('');
 
-    grandTotalEl.innerText = grandTotal.toFixed(2);
+    grandTotalPercentEl.innerText = grandTotalPercent.toFixed(2);
+    grandTotalEl.innerText = grandTotalNet.toFixed(2);
   }
 
   renderHistory();
