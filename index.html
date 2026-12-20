@@ -121,10 +121,18 @@
       justify-content: space-between;
       align-items: center;
       background-color: #2a2a2a;
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-radius: 12px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: bold;
+    }
+    .total-initial-box {
+      color: #e0e0e0;
+      border-left: 4px solid #9e9e9e;
+    }
+    .total-win-box {
+      color: #ffd54f;
+      border-left: 4px solid #ffd54f;
     }
     .total-percent-box {
       color: #66bb6a;
@@ -152,6 +160,10 @@
     .history-info {
       color: #aaa;
       line-height: 1.5;
+    }
+    .val-win {
+      color: #ffd54f;
+      font-weight: bold;
     }
     .val-net {
       color: #64b5f6;
@@ -225,6 +237,14 @@
   <h3>История и общий итог</h3>
   
   <div class="totals-wrapper">
+    <div class="history-total total-initial-box">
+      <span>Сумма изначальных ставок:</span>
+      <span id="grandTotalInitial">0.00</span>
+    </div>
+    <div class="history-total total-win-box">
+      <span>Сумма ставок с выигрышем:</span>
+      <span id="grandTotalWin">0.00</span>
+    </div>
     <div class="history-total total-percent-box">
       <span>Общая сумма процентов:</span>
       <span id="grandTotalPercent">0.00</span>
@@ -241,7 +261,7 @@
 </div>
 
 <script>
-  let currentCalc = { amount: 0, coeff: 0, percent: 0, percentSum: 0, netAfter: 0 };
+  let currentCalc = { amount: 0, coeff: 0, total: 0, percent: 0, percentSum: 0, netAfter: 0 };
   let history = JSON.parse(localStorage.getItem('calcHistory')) || [];
 
   function calculate() {
@@ -254,7 +274,7 @@
     const percentSum = diff * (percent / 100);
     const netAfter = diff - percentSum;
 
-    currentCalc = { amount, coeff, percent, percentSum, netAfter };
+    currentCalc = { amount, coeff, total, percent, percentSum, netAfter };
 
     document.getElementById('total').innerText = total.toFixed(2);
     document.getElementById('diff').innerText = diff.toFixed(2);
@@ -269,6 +289,7 @@
       id: Date.now(),
       amount: currentCalc.amount,
       coeff: currentCalc.coeff,
+      total: currentCalc.total,
       percent: currentCalc.percent,
       percentSum: currentCalc.percentSum,
       netAfter: currentCalc.netAfter
@@ -294,32 +315,43 @@
 
   function renderHistory() {
     const listEl = document.getElementById('historyList');
-    const grandTotalEl = document.getElementById('grandTotal');
+    const grandTotalInitialEl = document.getElementById('grandTotalInitial');
+    const grandTotalWinEl = document.getElementById('grandTotalWin');
     const grandTotalPercentEl = document.getElementById('grandTotalPercent');
+    const grandTotalEl = document.getElementById('grandTotal');
     const clearBtn = document.getElementById('clearBtn');
 
     if (history.length === 0) {
       listEl.innerHTML = '<div class="empty-msg">История пока пуста</div>';
-      grandTotalEl.innerText = '0.00';
+      grandTotalInitialEl.innerText = '0.00';
+      grandTotalWinEl.innerText = '0.00';
       grandTotalPercentEl.innerText = '0.00';
+      grandTotalEl.innerText = '0.00';
       clearBtn.style.display = 'none';
       return;
     }
 
     clearBtn.style.display = 'block';
-    let grandTotalNet = 0;
+    let grandTotalInitial = 0;
+    let grandTotalWin = 0;
     let grandTotalPercent = 0;
+    let grandTotalNet = 0;
 
     listEl.innerHTML = history.map(item => {
+      const amt = item.amount || 0;
+      const winTotal = item.total !== undefined ? item.total : (amt * (item.coeff || 0));
       const pSum = item.percentSum || 0;
       const nAfter = item.netAfter || 0;
+
+      grandTotalInitial += amt;
+      grandTotalWin += winTotal;
       grandTotalPercent += pSum;
       grandTotalNet += nAfter;
 
       return `
         <div class="history-item">
           <div class="history-info">
-            Сумма: ${item.amount} × ${item.coeff} (${item.percent}%)<br>
+            Ставка: ${amt} × ${item.coeff} = <span class="val-win">${winTotal.toFixed(2)}</span> (${item.percent}%)<br>
             Процент: <span class="val-percent">+${pSum.toFixed(2)}</span> | Остаток: <span class="val-net">+${nAfter.toFixed(2)}</span>
           </div>
           <button class="delete-item" onclick="deleteItem(${item.id})" title="Удалить">✕</button>
@@ -327,12 +359,5 @@
       `;
     }).join('');
 
-    grandTotalPercentEl.innerText = grandTotalPercent.toFixed(2);
-    grandTotalEl.innerText = grandTotalNet.toFixed(2);
-  }
-
-  renderHistory();
-</script>
-
-</body>
-</html>
+    grandTotalInitialEl.innerText = grandTotalInitial.toFixed(2);
+    grandTotalWinEl.innerText = grandTotalWin.toFixed(2);
