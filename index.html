@@ -5,258 +5,74 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Калькулятор процента</title>
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #121212;
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-      margin: 0;
-      padding: 16px;
-      box-sizing: border-box;
-    }
-    .card {
-      background-color: #1e1e1e;
-      padding: 22px;
-      border-radius: 20px;
-      width: 100%;
-      max-width: 380px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-      margin-bottom: 16px;
-      box-sizing: border-box;
-    }
-    h2, h3 {
-      margin-top: 0;
-      text-align: center;
-      color: #e0e0e0;
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #121212; color: #ffffff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; padding: 16px; box-sizing: border-box; }
+    .card { background-color: #1e1e1e; padding: 22px; border-radius: 20px; width: 100%; max-width: 380px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); margin-bottom: 16px; box-sizing: border-box; }
+    h2, h3 { margin-top: 0; text-align: center; color: #e0e0e0; }
     h2 { font-size: 20px; margin-bottom: 18px; }
     h3 { font-size: 17px; margin-bottom: 12px; }
-    .input-group {
-      margin-bottom: 14px;
-    }
-    label {
-      display: block;
-      font-size: 13px;
-      color: #a0a0a0;
-      margin-bottom: 6px;
-    }
-    input {
-      width: 100%;
-      padding: 12px;
-      font-size: 18px;
-      border: 1px solid #333;
-      border-radius: 12px;
-      background-color: #2a2a2a;
-      color: #fff;
-      box-sizing: border-box;
-      outline: none;
-    }
-    input:focus {
-      border-color: #4caf50;
-    }
-    .results {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid #333;
-    }
-    .res-row {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      font-size: 15px;
-      color: #ccc;
-    }
-    .res-highlight {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: 12px;
-      font-weight: bold;
-      font-size: 16px;
-    }
-    .res-percent {
-      background-color: #253326;
-      color: #66bb6a;
-    }
-    .res-net {
-      background-color: #1f2c3d;
-      color: #64b5f6;
-    }
-    .btn {
-      width: 100%;
-      padding: 14px;
-      margin-top: 16px;
-      font-size: 16px;
-      font-weight: bold;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
+    .input-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: #a0a0a0; margin-bottom: 6px; }
+    input { width: 100%; padding: 12px; font-size: 18px; border: 1px solid #333; border-radius: 12px; background-color: #2a2a2a; color: #fff; box-sizing: border-box; outline: none; }
+    input:focus { border-color: #4caf50; }
+    .results { margin-top: 20px; padding-top: 16px; border-top: 1px solid #333; }
+    .res-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 15px; color: #ccc; }
+    .res-highlight { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 12px; border-radius: 12px; font-weight: bold; font-size: 16px; }
+    .res-percent { background-color: #253326; color: #66bb6a; }
+    .res-net { background-color: #1f2c3d; color: #64b5f6; }
+    .btn { width: 100%; padding: 14px; margin-top: 16px; font-size: 16px; font-weight: bold; border: none; border-radius: 12px; cursor: pointer; transition: opacity 0.2s; }
     .btn:active { opacity: 0.8; }
-    .btn-save {
-      background-color: #4caf50;
-      color: #fff;
-    }
-    .btn-clear {
-      background-color: #333;
-      color: #ff6b6b;
-      padding: 10px;
-      font-size: 14px;
-      margin-top: 12px;
-    }
-    .totals-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .history-total {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background-color: #2a2a2a;
-      padding: 11px 14px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: bold;
-    }
-    .total-initial-box {
-      color: #e0e0e0;
-      border-left: 4px solid #9e9e9e;
-    }
-    .total-win-box {
-      color: #ffd54f;
-      border-left: 4px solid #ffd54f;
-    }
-    .total-percent-box {
-      color: #66bb6a;
-      border-left: 4px solid #66bb6a;
-    }
-    .total-net-box {
-      color: #64b5f6;
-      border-left: 4px solid #64b5f6;
-    }
-    .history-list {
-      max-height: 280px;
-      overflow-y: auto;
-    }
-    .history-item {
-      background-color: #262626;
-      padding: 12px;
-      border-radius: 10px;
-      margin-bottom: 8px;
-      font-size: 13px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-left: 3px solid #64b5f6;
-    }
-    .history-info {
-      color: #aaa;
-      line-height: 1.5;
-    }
-    .val-win {
-      color: #ffd54f;
-      font-weight: bold;
-    }
-    .val-net {
-      color: #64b5f6;
-      font-weight: bold;
-      font-size: 14px;
-    }
-    .val-percent {
-      color: #66bb6a;
-      font-weight: bold;
-      font-size: 14px;
-    }
-    .delete-item {
-      background: none;
-      border: none;
-      color: #888;
-      font-size: 18px;
-      cursor: pointer;
-      padding: 4px 8px;
-    }
-    .empty-msg {
-      text-align: center;
-      color: #666;
-      font-size: 14px;
-      padding: 10px 0;
-    }
+    .btn-save { background-color: #4caf50; color: #fff; }
+    .btn-clear { background-color: #333; color: #ff6b6b; padding: 10px; font-size: 14px; margin-top: 12px; }
+    .totals-wrapper { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .history-total { display: flex; justify-content: space-between; align-items: center; background-color: #2a2a2a; padding: 11px 14px; border-radius: 12px; font-size: 14px; font-weight: bold; }
+    .total-initial-box { color: #e0e0e0; border-left: 4px solid #9e9e9e; }
+    .total-win-box { color: #ffd54f; border-left: 4px solid #ffd54f; }
+    .total-percent-box { color: #66bb6a; border-left: 4px solid #66bb6a; }
+    .total-net-box { color: #64b5f6; border-left: 4px solid #64b5f6; }
+    .history-list { max-height: 280px; overflow-y: auto; }
+    .history-item { background-color: #262626; padding: 12px; border-radius: 10px; margin-bottom: 8px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; border-left: 3px solid #64b5f6; }
+    .history-info { color: #aaa; line-height: 1.5; }
+    .val-win { color: #ffd54f; font-weight: bold; }
+    .val-net { color: #64b5f6; font-weight: bold; font-size: 14px; }
+    .val-percent { color: #66bb6a; font-weight: bold; font-size: 14px; }
+    .delete-item { background: none; border: none; color: #888; font-size: 18px; cursor: pointer; padding: 4px 8px; }
+    .empty-msg { text-align: center; color: #666; font-size: 14px; padding: 10px 0; }
   </style>
 </head>
 <body>
 
 <div class="card">
   <h2>Расчет процента</h2>
-  
   <div class="input-group">
     <label>Изначальная сумма</label>
     <input type="number" id="amount" placeholder="Например: 1000" inputmode="decimal" oninput="calculate()">
   </div>
-
   <div class="input-group">
     <label>Коэффициент умножения</label>
     <input type="number" id="coeff" placeholder="Например: 1.5" step="0.01" inputmode="decimal" oninput="calculate()">
   </div>
-
   <div class="input-group">
     <label>Процент от разницы (%)</label>
     <input type="number" id="percent" placeholder="Например: 10" step="0.1" inputmode="decimal" oninput="calculate()">
   </div>
-
   <div class="results">
-    <div class="res-row">
-      <span>Итоговая сумма:</span>
-      <span id="total">0.00</span>
-    </div>
-    <div class="res-row">
-      <span>Чистая разница:</span>
-      <span id="diff">0.00</span>
-    </div>
-    <div class="res-highlight res-percent">
-      <span>Сумма процента:</span>
-      <span id="final">0.00</span>
-    </div>
-    <div class="res-highlight res-net">
-      <span>Остаток разницы (- %):</span>
-      <span id="netAfterPercent">0.00</span>
-    </div>
+    <div class="res-row"><span>Итоговая сумма:</span><span id="total">0.00</span></div>
+    <div class="res-row"><span>Чистая разница:</span><span id="diff">0.00</span></div>
+    <div class="res-highlight res-percent"><span>Сумма процента:</span><span id="final">0.00</span></div>
+    <div class="res-highlight res-net"><span>Остаток разницы (- %):</span><span id="netAfterPercent">0.00</span></div>
   </div>
-
   <button class="btn btn-save" onclick="saveToHistory()">+ Добавить в историю и сумму</button>
 </div>
 
 <div class="card">
   <h3>История и общий итог</h3>
-  
   <div class="totals-wrapper">
-    <div class="history-total total-initial-box">
-      <span>Сумма изначальных ставок:</span>
-      <span id="grandTotalInitial">0.00</span>
-    </div>
-    <div class="history-total total-win-box">
-      <span>Сумма ставок с выигрышем:</span>
-      <span id="grandTotalWin">0.00</span>
-    </div>
-    <div class="history-total total-percent-box">
-      <span>Общая сумма процентов:</span>
-      <span id="grandTotalPercent">0.00</span>
-    </div>
-    <div class="history-total total-net-box">
-      <span>Общая сумма остатков:</span>
-      <span id="grandTotal">0.00</span>
-    </div>
+    <div class="history-total total-initial-box"><span>Сумма изначальных ставок:</span><span id="grandTotalInitial">0.00</span></div>
+    <div class="history-total total-win-box"><span>Сумма ставок с выигрышем:</span><span id="grandTotalWin">0.00</span></div>
+    <div class="history-total total-percent-box"><span>Общая сумма процентов:</span><span id="grandTotalPercent">0.00</span></div>
+    <div class="history-total total-net-box"><span>Общая сумма остатков:</span><span id="grandTotal">0.00</span></div>
   </div>
-
   <div id="historyList" class="history-list"></div>
-
   <button class="btn btn-clear" id="clearBtn" onclick="clearHistory()" style="display: none;">Очистить всю историю</button>
 </div>
 
@@ -268,14 +84,11 @@
     const amount = parseFloat(document.getElementById('amount').value) || 0;
     const coeff = parseFloat(document.getElementById('coeff').value) || 0;
     const percent = parseFloat(document.getElementById('percent').value) || 0;
-
     const total = amount * coeff;
     const diff = total - amount;
     const percentSum = diff * (percent / 100);
     const netAfter = diff - percentSum;
-
     currentCalc = { amount, coeff, total, percent, percentSum, netAfter };
-
     document.getElementById('total').innerText = total.toFixed(2);
     document.getElementById('diff').innerText = diff.toFixed(2);
     document.getElementById('final').innerText = percentSum.toFixed(2);
@@ -284,17 +97,7 @@
 
   function saveToHistory() {
     if (currentCalc.amount === 0 && currentCalc.coeff === 0) return;
-
-    history.unshift({
-      id: Date.now(),
-      amount: currentCalc.amount,
-      coeff: currentCalc.coeff,
-      total: currentCalc.total,
-      percent: currentCalc.percent,
-      percentSum: currentCalc.percentSum,
-      netAfter: currentCalc.netAfter
-    });
-
+    history.unshift({ id: Date.now(), ...currentCalc });
     updateStorageAndUI();
   }
 
@@ -315,49 +118,33 @@
 
   function renderHistory() {
     const listEl = document.getElementById('historyList');
-    const grandTotalInitialEl = document.getElementById('grandTotalInitial');
-    const grandTotalWinEl = document.getElementById('grandTotalWin');
-    const grandTotalPercentEl = document.getElementById('grandTotalPercent');
-    const grandTotalEl = document.getElementById('grandTotal');
     const clearBtn = document.getElementById('clearBtn');
-
     if (history.length === 0) {
       listEl.innerHTML = '<div class="empty-msg">История пока пуста</div>';
-      grandTotalInitialEl.innerText = '0.00';
-      grandTotalWinEl.innerText = '0.00';
-      grandTotalPercentEl.innerText = '0.00';
-      grandTotalEl.innerText = '0.00';
+      document.getElementById('grandTotalInitial').innerText = '0.00';
+      document.getElementById('grandTotalWin').innerText = '0.00';
+      document.getElementById('grandTotalPercent').innerText = '0.00';
+      document.getElementById('grandTotal').innerText = '0.00';
       clearBtn.style.display = 'none';
       return;
     }
-
     clearBtn.style.display = 'block';
-    let grandTotalInitial = 0;
-    let grandTotalWin = 0;
-    let grandTotalPercent = 0;
-    let grandTotalNet = 0;
-
+    let sumInit = 0, sumWin = 0, sumPerc = 0, sumNet = 0;
     listEl.innerHTML = history.map(item => {
       const amt = item.amount || 0;
-      const winTotal = item.total !== undefined ? item.total : (amt * (item.coeff || 0));
-      const pSum = item.percentSum || 0;
-      const nAfter = item.netAfter || 0;
-
-      grandTotalInitial += amt;
-      grandTotalWin += winTotal;
-      grandTotalPercent += pSum;
-      grandTotalNet += nAfter;
-
-      return `
-        <div class="history-item">
-          <div class="history-info">
-            Ставка: ${amt} × ${item.coeff} = <span class="val-win">${winTotal.toFixed(2)}</span> (${item.percent}%)<br>
-            Процент: <span class="val-percent">+${pSum.toFixed(2)}</span> | Остаток: <span class="val-net">+${nAfter.toFixed(2)}</span>
-          </div>
-          <button class="delete-item" onclick="deleteItem(${item.id})" title="Удалить">✕</button>
-        </div>
-      `;
+      const win = item.total !== undefined ? item.total : (amt * (item.coeff || 0));
+      const perc = item.percentSum || 0;
+      const net = item.netAfter || 0;
+      sumInit += amt; sumWin += win; sumPerc += perc; sumNet += net;
+      return `<div class="history-item"><div class="history-info">Ставка: ${amt} × ${item.coeff} = <span class="val-win">${win.toFixed(2)}</span> (${item.percent}%)<br>Процент: <span class="val-percent">+${perc.toFixed(2)}</span> | Остаток: <span class="val-net">+${net.toFixed(2)}</span></div><button class="delete-item" onclick="deleteItem(${item.id})">✕</button></div>`;
     }).join('');
+    document.getElementById('grandTotalInitial').innerText = sumInit.toFixed(2);
+    document.getElementById('grandTotalWin').innerText = sumWin.toFixed(2);
+    document.getElementById('grandTotalPercent').innerText = sumPerc.toFixed(2);
+    document.getElementById('grandTotal').innerText = sumNet.toFixed(2);
+  }
 
-    grandTotalInitialEl.innerText = grandTotalInitial.toFixed(2);
-    grandTotalWinEl.innerText = grandTotalWin.toFixed(2);
+  renderHistory();
+</script>
+</body>
+</html>
